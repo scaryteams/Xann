@@ -1,0 +1,309 @@
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PAYMENT XAN</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      color: #333;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .payment-container {
+      display: flex;
+      flex-wrap: wrap;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .payment-details,
+    .payment-methods {
+      flex: 1;
+      min-width: 300px;
+      padding: 20px 30px;
+    }
+
+    h2 {
+      border-bottom: 2px solid #eee;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
+
+    .amount-display h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: #777;
+    }
+
+    .amount-display p {
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin: 5px 0 20px;
+      color: #2c7be5;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 0.95rem;
+      border-bottom: 1px dashed #ddd;
+    }
+
+    .timer {
+      background: #fff4e5;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 15px;
+      color: #d17b00;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .payment-option {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #fafafa;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .payment-option:hover {
+      background: #f0f4ff;
+    }
+
+    .payment-option.selected {
+      border-color: #2c7be5;
+      background: #f0f4ff;
+    }
+
+    .payment-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #2c7be5;
+      color: #fff;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      font-size: 1.2rem;
+    }
+
+    .qris-payment {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .qris-code img {
+      border: 4px solid #eee;
+      border-radius: 12px;
+      max-width: 200px;
+      width: 100%;
+    }
+
+    .instructions {
+      margin-top: 20px;
+      font-size: 0.95rem;
+      color: #555;
+    }
+
+    .instructions ol {
+      padding-left: 20px;
+    }
+
+    .pay-button {
+      width: 100%;
+      background: #2c7be5;
+      color: white;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin-top: 20px;
+    }
+
+    .pay-button:hover:not(:disabled) {
+      background: #1b64d2;
+    }
+
+    .pay-button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #777;
+      margin-top: 20px;
+      padding: 15px 0;
+    }
+
+    footer a {
+      color: #2c7be5;
+      text-decoration: none;
+    }
+
+    @media (max-width: 768px) {
+      .payment-container {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="payment-container">
+      <div class="payment-details">
+        <h2>Order</h2>
+        <div class="amount-display">
+          <h3>Amount to Pay</h3>
+          <p>${amountFormatted}</p>
+        </div>
+        <div class="payment-info">
+          <div class="info-row">
+            <span class="info-label">Order ID</span>
+            <span class="info-value">${invoice.id}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Date</span>
+            <span class="info-value">${dateStr}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Product</span>
+            <span class="info-value">${invoice.product}</span>
+          </div>
+        </div>
+        <div class="timer">
+          <p id="timer">Complete payment in 10:00 minutes</p>
+        </div>
+      </div>
+
+      <div class="payment-methods">
+        <h2>Payment Methods</h2>
+
+        <div class="payment-option selected">
+          <div class="payment-icon">QR</div>
+          <div class="payment-label">QRIS (All E-Wallets)</div>
+        </div>
+        <div class="payment-option">
+          <div class="payment-icon">D</div>
+          <div class="payment-label">DANA — 085171156244</div>
+        </div>
+        <div class="payment-option">
+          <div class="payment-icon">G</div>
+          <div class="payment-label">Gopay — 085171156244</div>
+        </div>
+        <div class="payment-option">
+          <div class="payment-icon">O</div>
+          <div class="payment-label"></div>
+        </div>
+
+        <div class="qris-payment">
+          <div class="qris-code">
+            <img src="https://files.catbox.moe/4iuwao.jpg"/>
+          </div>
+          <p>Scan this QR code using your favorite e-wallet app</p>
+        </div>
+
+        <div class="instructions">
+          <h4>How to pay:</h4>
+          <ol>
+            <li>Open your e-wallet app (DANA, Gopay, OVO, etc.)</li>
+            <li>Tap on 'Scan QR'</li>
+            <li>Point your camera at the QR code above</li>
+            <li>Confirm the payment details</li>
+            <li>Complete the payment</li>
+          </ol>
+        </div>
+
+        <button id="paidButton" class="pay-button">I HAVE PAID</button>
+        <div style="margin-top:10px; font-size:0.9rem; color:#666">
+          Status: <span id="status">${invoice.status}</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2023 Payment Gateway. All rights reserved.</p>
+      <p>Secure payment processing powered by professional payment solutions.</p>
+      <p>Need help? <a href="mailto:support@paymentgateway.com">Contact Support</a></p>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const expiresAt = ${invoice.expiresAt};
+      const statusEl = document.getElementById('status');
+      const timerEl = document.getElementById('timer');
+      const paidBtn = document.getElementById('paidButton');
+      const invoiceId = '${invoice.id}';
+
+      function updateTimer(){
+        const diff = expiresAt - Date.now();
+        if (diff <= 0) {
+          timerEl.textContent = 'Payment time has expired!';
+          paidBtn.disabled = true;
+          return;
+        }
+        const m = Math.floor(diff / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        timerEl.textContent = \`Complete payment in \${m.toString().padStart(2,'0')}:\${s.toString().padStart(2,'0')} minutes\`;
+      }
+      updateTimer();
+      setInterval(updateTimer, 1000);
+
+      paidBtn.addEventListener('click', async ()=>{
+        paidBtn.disabled = true;
+        paidBtn.textContent = 'Marking...';
+        try {
+          const res = await fetch('/pay/' + invoiceId + '/paid', { method: 'POST' });
+          const j = await res.json();
+          if (j.ok) {
+            statusEl.textContent = j.status;
+            alert('Thank you — status: ' + j.status);
+          } else {
+            alert('Error: ' + j.error);
+            paidBtn.disabled = false;
+            paidBtn.textContent = 'I HAVE PAID';
+          }
+        } catch (e) {
+          alert('Network error');
+          paidBtn.disabled = false;
+          paidBtn.textContent = 'I HAVE PAID';
+        }
+      });
+
+      setInterval(async ()=>{
+        try {
+          const res = await fetch('/status/' + invoiceId);
+          const j = await res.json();
+          if (j && j.status) statusEl.textContent = j.status;
+        } catch(e){}
+      }, 5000);
+    })();
+  </script>
+</body>
+</html>
